@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="theme-color" content="#0b1020">
+<meta name="description" content="محاكاة تفاعلية ثلاثية الأبعاد لمحاور دوران جزيء HCl الثلاثة (Ia, Ib, Ic) وتلاشي المسافة العمودية ri حتى يصبح Ia = 0.">
+<title>محاكاة ثلاثية الأبعاد - محاور دوران جزيء HCl (Slide 7)</title>
+<style>
+  :root {
+    --bg: #0b1020;
+    --panel: #131b31;
+    --panel-2: #1a2442;
+    --border: #2a3963;
+    --text: #eef3ff;
+    --muted: #98a9d1;
+    --accent: #3b82f6;
+    --orange: #ff9f1c;
+    --yellow: #ffe14d;
+    --green: #2ee59d;
+    --cyan: #56ccf2;
+    --h-col: #f6b687;
+    --cl-col: #22d65c;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: "Segoe UI", Tahoma, "Noto Kufi Arabic", system-ui, sans-serif;
+    line-height: 1.6;
+  }
+  .wrap {
+    max-width: 1180px;
+    margin: 0 auto;
+    padding: 14px;
+  }
+  header {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  h1 {
+    margin: 0;
+    font-size: 1.25rem;
+    color: #fff;
+  }
+  .subtitle {
+    margin: 2px 0 0;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .grid {
+    display: grid;
+    grid-template-columns: 1.55fr 1fr;
+    gap: 14px;
+    align-items: start;
+  }
+  @media (max-width: 880px) {
+    .grid { grid-template-columns: 1fr; }
+  }
+  .stage-card {
+    background: radial-gradient(circle at 50% 42%, #1a284e 0%, #090e1c 100%);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+    position: relative;
+  }
+  #canvasWrap {
+    position: relative;
+    width: 100%;
+    height: 540px;
+    touch-action: none;
+    cursor: grab;
+  }
+  #canvasWrap:active { cursor: grabbing; }
+  @media (max-width: 880px) {
+    #canvasWrap { height: 420px; }
+  }
+  canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .cam-bar {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    left: 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    justify-content: space-between;
+    pointer-events: none;
+  }
+  .cam-group {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    pointer-events: auto;
+  }
+  .chip {
+    background: rgba(12, 18, 36, 0.82);
+    border: 1px solid rgba(120, 150, 220, 0.35);
+    color: var(--text);
+    padding: 5px 10px;
+    border-radius: 999px;
+    font-size: 0.78rem;
+    font-family: inherit;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+    -webkit-backdrop-filter: blur(6px);
+    transition: 0.15s;
+  }
+  .chip:hover { border-color: var(--cyan); color: #fff; }
+  .chip.active { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 700; }
+  .stage-hint {
+    position: absolute;
+    bottom: 8px;
+    left: 12px;
+    right: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.76rem;
+    color: #9bb0e0;
+    pointer-events: none;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  #angleHud {
+    background: rgba(8, 14, 30, 0.72);
+    color: #fff;
+    padding: 2px 9px;
+    border-radius: 999px;
+    font-family: Consolas, ui-monospace, monospace;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .legend {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    padding: 10px 12px;
+    background: rgba(10, 15, 30, 0.85);
+    border-top: 1px solid var(--border);
+    font-size: 0.8rem;
+    color: var(--muted);
+  }
+  .legend span {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    display: inline-block;
+    flex-shrink: 0;
+  }
+  .side {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .panel {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+  }
+  .panel-title {
+    margin: 0 0 10px;
+    font-size: 0.96rem;
+    font-weight: 700;
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .axis-btns {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 7px;
+  }
+  button.btn {
+    font: inherit;
+    font-size: 0.85rem;
+    padding: 9px 8px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: var(--panel-2);
+    color: var(--text);
+    cursor: pointer;
+    transition: 0.15s;
+  }
+  button.btn:hover { border-color: var(--accent); }
+  button.btn.on {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    font-weight: 700;
+  }
+  button.btn.magic {
+    width: 100%;
+    margin-top: 10px;
+    background: linear-gradient(90deg, #ff8a00, #e52e71);
+    border: none;
+    color: #fff;
+    font-weight: 700;
+    padding: 10px;
+  }
+  button.btn.magic:hover { opacity: 0.92; }
+  .control-row {
+    margin-top: 12px;
+  }
+  .control-head {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.84rem;
+    color: var(--muted);
+    margin-bottom: 4px;
+  }
+  .control-head strong {
+    color: #fff;
+    direction: ltr;
+    font-family: Consolas, ui-monospace, monospace;
+    font-variant-numeric: tabular-nums;
+  }
+  input[type="range"] {
+    width: 100%;
+    accent-color: var(--orange);
+    cursor: pointer;
+  }
+  .toggles {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-top: 10px;
+  }
+  @media (max-width: 480px) {
+    .toggles { grid-template-columns: 1fr; }
+  }
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    font-size: 0.8rem;
+    background: var(--panel-2);
+    padding: 7px 9px;
+    border-radius: 9px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle-label input { accent-color: var(--green); }
+  .metrics {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.88rem;
+  }
+  .metrics td {
+    padding: 6px 4px;
+    border-bottom: 1px solid rgba(255,255,255,0.07);
+  }
+  .metrics tr:last-child td { border-bottom: none; }
+  .metrics td:last-child {
+    text-align: left;
+    direction: ltr;
+    font-family: Consolas, ui-monospace, monospace;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+    color: #fff;
+    white-space: nowrap;
+  }
+  .bar-bg {
+    width: 100%;
+    height: 11px;
+    background: #0a1020;
+    border-radius: 999px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+    margin-top: 8px;
+  }
+  .bar-fill {
+    height: 100%;
+    width: 0%;
+    background: linear-gradient(90deg, var(--green), var(--yellow), var(--orange));
+    transition: width 0.08s linear;
+  }
+  .verdict {
+    margin-top: 10px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    background: rgba(59, 130, 246, 0.14);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    font-size: 0.86rem;
+    color: #dbe7ff;
+  }
+  .verdict.is-zero {
+    background: rgba(46, 229, 157, 0.14);
+    border-color: rgba(46, 229, 157, 0.5);
+  }
+  .verdict-head {
+    font-weight: 700;
+    font-size: 0.94rem;
+    margin-bottom: 4px;
+    color: #fff;
+  }
+  .verdict.is-zero .verdict-head { color: var(--green); }
+  .small-note {
+    font-size: 0.77rem;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  .playback-row {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+  }
+  .playback-row button { flex: 0 0 auto; padding: 7px 14px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>محاور دوران جزيء HCl ثلاثي الأبعاد (Slide 7)</h1>
+      <p class="subtitle">توضيح دوران الجزيء الخطي حول المحاور الثلاثة <strong dir="ltr">I<sub>a</sub>, I<sub>b</sub>, I<sub>c</sub></strong> وتلاشي المسافة العمودية <strong dir="ltr">r<sub>i</sub></strong> حتى يصبح <strong dir="ltr">I<sub>a</sub> = 0</strong></p>
+    </div>
+  </header>
+
+  <div class="grid">
+    <!-- 3D Viewport -->
+    <div class="stage-card">
+      <div id="canvasWrap">
+        <canvas id="scene"></canvas>
+        <div class="cam-bar">
+          <div class="cam-group">
+            <button type="button" class="chip active" data-cam="slide7">منظور Slide 7</button>
+            <button type="button" class="chip" data-cam="endon">منظور طولي على I<sub>a</sub></button>
+            <button type="button" class="chip" data-cam="top">منظور علوي</button>
+          </div>
+          <div class="cam-group">
+            <button type="button" class="chip" id="zoomOut" aria-label="تصغير">−</button>
+            <button type="button" class="chip" id="zoomIn" aria-label="تكبير">+</button>
+          </div>
+        </div>
+        <div class="stage-hint">
+          <span>اسحب بالإصبع أو الماوس لتدوير الكاميرا 360° • قرّب بإصبعين أو عجلة الماوس</span>
+          <span id="angleHud" dir="ltr">θ = 90°</span>
+        </div>
+      </div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--h-col)"></i>ذرة H</span>
+        <span><i class="dot" style="background:var(--cl-col)"></i>ذرة Cl</span>
+        <span><i class="dot" style="background:#fff"></i>النواة (مركز الكتلة الذرية)</span>
+        <span><i class="dot" style="background:var(--orange)"></i>محور الدوران النشط</span>
+        <span><i class="dot" style="background:var(--yellow)"></i>المسافة العمودية r<sub>i</sub> (زاوية 90°)</span>
+        <span><i class="dot" style="background:var(--cyan)"></i>مدار الدوران</span>
+      </div>
+    </div>
+
+    <!-- Controls & Live Readout -->
+    <div class="side">
+      <div class="panel">
+        <div class="panel-title">
+          <span>1) اختر محور الدوران (كما في Slide 7)</span>
+        </div>
+        <div class="axis-btns">
+          <button type="button" class="btn" data-mode="a"><span dir="ltr">I<sub>a</sub></span><br><small>على الرابطة (0°)</small></button>
+          <button type="button" class="btn" data-mode="b"><span dir="ltr">I<sub>b</sub></span><br><small>عمودي أفقي (90°)</small></button>
+          <button type="button" class="btn on" data-mode="c"><span dir="ltr">I<sub>c</sub></span><br><small>عمودي رأسي (90°)</small></button>
+        </div>
+
+        <button type="button" class="btn magic" id="collapseBtn">▶ شاهد تلاشي المسافة العمودية (90° ← 0°)</button>
+
+        <div class="control-row">
+          <div class="control-head">
+            <span>زاوية ميل المحور عن الرابطة (θ)</span>
+            <strong id="thetaVal">90°</strong>
+          </div>
+          <input type="range" id="thetaSlider" min="0" max="90" step="0.5" value="90">
+        </div>
+
+        <div class="playback-row">
+          <button type="button" class="btn" id="playBtn">إيقاف</button>
+          <div style="flex:1">
+            <div class="control-head" style="margin-bottom:0">
+              <span>سرعة الدوران</span>
+              <strong id="speedVal">1.8x</strong>
+            </div>
+            <input type="range" id="speedSlider" min="0" max="4" step="0.1" value="1.8">
+          </div>
+        </div>
+
+        <div class="toggles">
+          <label class="toggle-label">
+            <input type="checkbox" id="xrayChk" checked>
+            <span>إظهار النواة (شفافية الذرة)</span>
+          </label>
+          <label class="toggle-label">
+            <input type="checkbox" id="allAxesChk" checked>
+            <span>إظهار محاور Slide 7 الثلاثة</span>
+          </label>
+          <label class="toggle-label" style="grid-column: 1 / -1;">
+            <input type="checkbox" id="realComChk">
+            <span>استخدام موضع مركز الكتلة الفيزيائي الحقيقي (قريب جداً من Cl)</span>
+          </label>
+        </div>
+        <div class="small-note" id="comNote">
+          الوضع الحالي: <b>توضيحي مطابق لـ Slide 7</b> (محور الدوران في منتصف الرابطة بصرياً لتوضيح <span dir="ltr">r<sub>H</sub></span> و <span dir="ltr">r<sub>Cl</sub></span> بوضوح)، بينما القيم الرقمية أدناه محسوبة بكتل HCl الحقيقية.
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="panel-title">
+          <span>2) الحساب اللحظي لعزم القصور الذاتي</span>
+          <span dir="ltr" style="font-size:0.8rem;color:var(--yellow)">I = Σ m<sub>i</sub> r<sub>i</sub>²</span>
+        </div>
+
+        <table class="metrics">
+          <tr>
+            <td>المسافة العمودية <span dir="ltr">r<sub>H</sub> (m<sub>H</sub> = 1.008 amu)</span></td>
+            <td id="rHVal">1.239 Å</td>
+          </tr>
+          <tr>
+            <td>المسافة العمودية <span dir="ltr">r<sub>Cl</sub> (m<sub>Cl</sub> = 34.969 amu)</span></td>
+            <td id="rClVal">0.036 Å</td>
+          </tr>
+          <tr>
+            <td>مساهمة H (<span dir="ltr">m<sub>H</sub>·r<sub>H</sub>²</span>)</td>
+            <td id="iHVal">1.547 amu·Å²</td>
+          </tr>
+          <tr>
+            <td>مساهمة Cl (<span dir="ltr">m<sub>Cl</sub>·r<sub>Cl</sub>²</span>)</td>
+            <td id="iClVal">0.045 amu·Å²</td>
+          </tr>
+          <tr>
+            <td><b>عزم القصور الكلي I</b></td>
+            <td id="iTotVal" style="color:var(--yellow);font-size:1rem">1.591 amu·Å²</td>
+          </tr>
+        </table>
+
+        <div class="bar-bg"><div class="bar-fill" id="iBar"></div></div>
+
+        <div class="verdict" id="verdictBox">
+          <div class="verdict-head" id="verdictHead">I<sub>c</sub> = I<sub>b</sub> ≠ 0 (أقصى عزم قصور ذاتي)</div>
+          <div id="verdictText"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+(function() {
+  const canvas = document.getElementById('scene');
+  const wrap = document.getElementById('canvasWrap');
+  const ctx = canvas.getContext('2d');
+
+  // --- Palette ---
+  const pal = {
+    textHalo: 'rgba(5, 10, 24, 0.88)',
+    refAxis: 'rgba(160, 185, 240, 0.34)',
+    refAxisLabel: 'rgba(195, 212, 248, 0.78)',
+    activeAxis: '#ff9f1c',
+    activeAxisGlow: 'rgba(255, 159, 28, 0.32)',
+    perp: '#ffe14d',
+    perpGlow: 'rgba(255, 225, 77, 0.25)',
+    orbit: 'rgba(86, 204, 242, 0.82)',
+    orbitArrow: '#56ccf2',
+    zeroBadge: '#2ee59d',
+    bondB: '#64748b',
+    bondHighlight: 'rgba(255, 255, 255, 0.55)',
+    grid: 'rgba(148, 179, 245, 0.08)',
+    nucleus: '#ffffff',
+    nucleusHalo: 'rgba(255, 255, 255, 0.38)',
+    comDot: '#ff5d8f',
+    comLabel: '#ff8fab',
+    arc: 'rgba(255, 225, 77, 0.92)',
+    hMain: '#f6b687', hLight: '#fff0e1', hDark: '#8c4c22',
+    clMain: '#22d65c', clLight: '#b8ffd0', clDark: '#0b662b',
+    ringStroke: 'rgba(255, 255, 255, 0.42)',
+    ringBack: 'rgba(255, 255, 255, 0.14)',
+    atomLabel: '#ffffff'
+  };
+
+  // --- Physical constants for 1H-35Cl (from Slides 11 & 14) ---
+  const mH = 1.007825;
+  const mCl = 34.968853;
+  const r0 = 1.27455; // Angstrom
+  const dH_phys = r0 * mCl / (mH + mCl);   // 1.2388 Å
+  const dCl_phys = r0 * mH / (mH + mCl);   // 0.0357 Å
+  const I_max = mH * dH_phys * dH_phys + mCl * dCl_phys * dCl_phys; // ~1.5913 amu·Å²
+
+  // --- State ---
+  let tiltPlane = 'c';     // 'c' tilts in XY plane (Ic->Ia), 'b' tilts in XZ plane (Ib->Ia)
+  let thetaDeg = 90;       // Angle between active axis and bond (0..90)
+  let speed = 1.8;
+  let playing = true;
+  let spinAngle = 0;
+  let collapsing = false;
+
+  let xray = true;
+  let showAllAxes = true;
+  let realCom = false;
+
+  // Camera spherical coordinates
+  let camYaw = 0.42, camPitch = 0.28, camDist = 9.2;
+  let targetYaw = 0.42, targetPitch = 0.28, targetDist = 9.2;
+
+  // --- Vector helpers ---
+  const V = (x, y, z) => ({ x, y, z });
+  const add = (a, b) => V(a.x + b.x, a.y + b.y, a.z + b.z);
+  const sub = (a, b) => V(a.x - b.x, a.y - b.y, a.z - b.z);
+  const mul = (a, s) => V(a.x * s, a.y * s, a.z * s);
+  const dot = (a, b) => a.x * b.x + a.y * b.y + a.z * b.z;
+  const cross = (a, b) => V(
+    a.y * b.z - a.z * b.y,
+    a.z * b.x - a.x * b.z,
+    a.x * b.y - a.y * b.x
+  );
+  const len = (a) => Math.hypot(a.x, a.y, a.z);
+  const norm = (a) => { const l = len(a) || 1; return mul(a, 1 / l); };
+
+  // Rodrigues' rotation formula around unit vector u by angle phi
+  function rotAxis(v, u, phi) {
+    const c = Math.cos(phi), s = Math.sin(phi);
+    const uxv = cross(u, v);
+    const udv = dot(u, v);
+    return V(
+      v.x * c + uxv.x * s + u.x * udv * (1 - c),
+      v.y * c + uxv.y * s + u.y * udv * (1 - c),
+      v.z * c + uxv.z * s + u.z * udv * (1 - c)
+    );
+  }
+
+  function getActiveAxis() {
+    const th = thetaDeg * Math.PI / 180;
+    if (tiltPlane === 'b') {
+      // Tilts between Ia (1,0,0) and Ib (0,0,1)
+      return norm(V(Math.cos(th), 0, Math.sin(th)));
+    }
+    // Tilts between Ia (1,0,0) and Ic (0,1,0)
+    return norm(V(Math.cos(th), Math.sin(th), 0));
+  }
+
+  // Visual 3D positions along X-axis
+  function getAtomBasePositions() {
+    if (realCom) {
+      const S = 2.65;
+      return { xH: -dH_phys * S, xCl: dCl_phys * S };
+    }
+    // Schematic Slide 7 layout so both r_H and r_Cl are visually obvious
+    return { xH: -1.65, xCl: 1.65 };
+  }
+
+  // --- Camera projection ---
+  let W = 600, H = 500, FOCAL = 650;
+  function resize() {
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    W = wrap.clientWidth;
+    H = wrap.clientHeight;
+    canvas.width = Math.round(W * dpr);
+    canvas.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    FOCAL = Math.min(W, H) * 1.25;
+  }
+  window.addEventListener('resize', resize);
+  resize();
+
+  function toCam(p) {
+    const cy = Math.cos(camYaw), sy = Math.sin(camYaw);
+    const cp = Math.cos(camPitch), sp = Math.sin(camPitch);
+    const x1 = p.x * cy - p.z * sy;
+    const z1 = p.x * sy + p.z * cy;
+    const y1 = p.y;
+    const y2 = y1 * cp - z1 * sp;
+    const z2 = y1 * sp + z1 * cp;
+    return V(x1, y2, z2);
+  }
+
+  function project(p) {
+    const c = toCam(p);
+    const depth = Math.max(0.5, camDist - c.z);
+    const scale = FOCAL / depth;
+    return {
+      x: W * 0.5 + c.x * scale,
+      y: H * 0.5 - c.y * scale,
+      z: c.z,
+      scale
+    };
+  }
+
+  // --- Drawing helpers ---
+  function drawLine3D(a, b, color, width, dash) {
+    const pa = project(a), pb = project(b);
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.moveTo(pa.x, pa.y);
+    ctx.lineTo(pb.x, pb.y);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawPolyline3D(pts, color, width, dash) {
+    if (pts.length < 2) return;
+    ctx.save();
+    ctx.beginPath();
+    if (dash) ctx.setLineDash(dash);
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+    for (let i = 0; i < pts.length; i++) {
+      const p = project(pts[i]);
+      if (i === 0) ctx.moveTo(p.x, p.y);
+      else ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawText3D(pos, text, color, size, align = 'center') {
+    const p = project(pos);
+    ctx.save();
+    ctx.direction = 'ltr';
+    ctx.font = `700 ${size}px "Segoe UI", Tahoma, sans-serif`;
+    ctx.textAlign = align;
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = pal.textHalo;
+    ctx.strokeText(text, p.x, p.y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, p.x, p.y);
+    ctx.restore();
+  }
+
+  function drawSubText3D(pos, mainTxt, subTxt, color, size) {
+    const p = project(pos);
+    const subSize = Math.round(size * 0.72);
+    ctx.save();
+    ctx.direction = 'ltr';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+
+    ctx.font = `700 ${size}px "Segoe UI", Tahoma, sans-serif`;
+    const wMain = ctx.measureText(mainTxt).width;
+    ctx.font = `700 ${subSize}px "Segoe UI", Tahoma, sans-serif`;
+    const wSub = ctx.measureText(subTxt).width;
+    const startX = p.x - (wMain + wSub) * 0.5;
+
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = pal.textHalo;
+    ctx.fillStyle = color;
+
+    ctx.textAlign = 'left';
+    ctx.font = `700 ${size}px "Segoe UI", Tahoma, sans-serif`;
+    ctx.strokeText(mainTxt, startX, p.y);
+    ctx.fillText(mainTxt, startX, p.y);
+
+    ctx.font = `700 ${subSize}px "Segoe UI", Tahoma, sans-serif`;
+    ctx.strokeText(subTxt, startX + wMain + 0.5, p.y + size * 0.28);
+    ctx.fillText(subTxt, startX + wMain + 0.5, p.y + size * 0.28);
+    ctx.restore();
+  }
+
+  function drawCurvedArrowAround(axisUnit, offsetAlong, radius, color, phase) {
+    const tmp = Math.abs(axisUnit.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0);
+    const e1 = norm(cross(axisUnit, tmp));
+    const e2 = norm(cross(axisUnit, e1));
+    const center = mul(axisUnit, offsetAlong);
+
+    const pts = [];
+    const steps = 28;
+    const startA = phase;
+    const endA = phase + Math.PI * 1.45;
+    for (let i = 0; i <= steps; i++) {
+      const a = startA + (endA - startA) * (i / steps);
+      pts.push(add(center, add(mul(e1, radius * Math.cos(a)), mul(e2, radius * Math.sin(a)))));
+    }
+    drawPolyline3D(pts, color, 2.5);
+
+    const tip = pts[pts.length - 1];
+    const prev = pts[pts.length - 2];
+    const pTip = project(tip);
+    const pPrev = project(prev);
+    const ang = Math.atan2(pTip.y - pPrev.y, pTip.x - pPrev.x);
+    const headLen = 9;
+    ctx.save();
+    ctx.fillStyle = color;
+    ctx.beginPath();
+    ctx.moveTo(pTip.x, pTip.y);
+    ctx.lineTo(pTip.x - headLen * Math.cos(ang - 0.5), pTip.y - headLen * Math.sin(ang - 0.5));
+    ctx.lineTo(pTip.x - headLen * Math.cos(ang + 0.5), pTip.y - headLen * Math.sin(ang + 0.5));
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+
+  function drawRightAngleMarker(foot, atomPos, axisUnit) {
+    const perp = sub(atomPos, foot);
+    const r = len(perp);
+    if (r < 0.12) return;
+    const er = mul(perp, 1 / r);
+    const h = dot(atomPos, axisUnit);
+    const sign = h >= 0 ? -1 : 1;
+    const sz = Math.min(0.24, r * 0.42);
+    const p1 = add(foot, mul(er, sz));
+    const p2 = add(p1, mul(axisUnit, sign * sz));
+    const p3 = add(foot, mul(axisUnit, sign * sz));
+    drawPolyline3D([p1, p2, p3], pal.perp, 2.0);
+  }
+
+  function drawOrbitCircle(baseAtomPos, axisUnit, color) {
+    const h = dot(baseAtomPos, axisUnit);
+    const foot = mul(axisUnit, h);
+    const r = len(sub(baseAtomPos, foot));
+    if (r < 0.03) return;
+    const tmp = Math.abs(axisUnit.y) > 0.9 ? V(1, 0, 0) : V(0, 1, 0);
+    const e1 = norm(cross(axisUnit, tmp));
+    const e2 = norm(cross(axisUnit, e1));
+    const pts = [];
+    const N = 64;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      pts.push(add(foot, add(mul(e1, r * Math.cos(a)), mul(e2, r * Math.sin(a)))));
+    }
+    drawPolyline3D(pts, color, 1.9, [5, 5]);
+  }
+
+  function drawAngleArc(axisUnit, bondDir) {
+    if (thetaDeg <= 1.5 || thetaDeg >= 88.5) return;
+    const u1 = bondDir;
+    let u2 = sub(axisUnit, mul(u1, dot(axisUnit, u1)));
+    if (len(u2) < 0.01) return;
+    u2 = norm(u2);
+    const th = thetaDeg * Math.PI / 180;
+    const r = 1.08;
+    const pts = [];
+    const N = 22;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * th;
+      pts.push(add(mul(u1, r * Math.cos(a)), mul(u2, r * Math.sin(a))));
+    }
+    drawPolyline3D(pts, pal.arc, 2.0);
+    const midA = th * 0.5;
+    const lblPos = add(mul(u1, (r + 0.34) * Math.cos(midA)), mul(u2, (r + 0.34) * Math.sin(midA)));
+    drawText3D(lblPos, `θ=${Math.round(thetaDeg)}°`, pal.arc, 12);
+  }
+
+  function drawRingSegmentSet(projectedRing, centerZ, isFront, color, width) {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    let penDown = false;
+    for (let i = 0; i < projectedRing.length - 1; i++) {
+      const a = projectedRing[i];
+      const b = projectedRing[i + 1];
+      const avgZ = (a.z + b.z) * 0.5;
+      const drawIt = isFront ? avgZ >= centerZ : avgZ < centerZ;
+      if (drawIt) {
+        if (!penDown) { ctx.moveTo(a.x, a.y); penDown = true; }
+        ctx.lineTo(b.x, b.y);
+      } else {
+        penDown = false;
+      }
+    }
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawAtom(centerPos, baseX, radius, mainColor, lightColor, darkColor, labelTxt, axisUnit, phi) {
+    const pC = project(centerPos);
+    const scrR = Math.max(4, radius * pC.scale);
+
+    // Generate rotated meridian & equator points to make Ia self-spin clearly visible
+    const ringPts = [];
+    const M = 36;
+    for (let ring = 0; ring < 3; ring++) {
+      const arr = [];
+      for (let i = 0; i <= M; i++) {
+        const a = (i / M) * Math.PI * 2;
+        let local;
+        if (ring === 0) {
+          local = V(baseX, radius * Math.cos(a), radius * Math.sin(a)); // perpendicular to bond (spins visibly!)
+        } else if (ring === 1) {
+          local = V(baseX + radius * Math.cos(a), radius * Math.sin(a), 0); // along XY
+        } else {
+          local = V(baseX + radius * Math.cos(a), 0, radius * Math.sin(a)); // along XZ
+        }
+        arr.push(project(rotAxis(local, axisUnit, phi)));
+      }
+      ringPts.push(arr);
+    }
+
+    const dotLocalPositions = [
+      V(baseX, radius, 0),
+      V(baseX, -radius, 0),
+      V(baseX, 0, radius),
+      V(baseX, 0, -radius)
+    ].map(d => project(rotAxis(d, axisUnit, phi)));
+
+    if (xray) {
+      ringPts.forEach(arr => drawRingSegmentSet(arr, pC.z, false, pal.ringBack, 1.1));
+      dotLocalPositions.forEach(dp => {
+        if (dp.z < pC.z) {
+          ctx.save();
+          ctx.fillStyle = 'rgba(255,255,255,0.32)';
+          ctx.beginPath();
+          ctx.arc(dp.x, dp.y, Math.max(2, scrR * 0.085), 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        }
+      });
+    }
+
+    ctx.save();
+    ctx.globalAlpha = xray ? 0.48 : 1.0;
+    const grad = ctx.createRadialGradient(
+      pC.x - scrR * 0.34,
+      pC.y - scrR * 0.34,
+      scrR * 0.08,
+      pC.x,
+      pC.y,
+      scrR
+    );
+    grad.addColorStop(0, lightColor);
+    grad.addColorStop(0.5, mainColor);
+    grad.addColorStop(1, darkColor);
+
+    ctx.beginPath();
+    ctx.arc(pC.x, pC.y, scrR, 0, Math.PI * 2);
+    ctx.fillStyle = grad;
+    ctx.fill();
+
+    ctx.globalAlpha = xray ? 0.7 : 0.9;
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = darkColor;
+    ctx.stroke();
+    ctx.restore();
+
+    ringPts.forEach((arr, idx) => {
+      drawRingSegmentSet(arr, pC.z, true, pal.ringStroke, idx === 0 ? 1.65 : 1.1);
+    });
+
+    dotLocalPositions.forEach(dp => {
+      if (dp.z >= pC.z) {
+        ctx.save();
+        ctx.fillStyle = 'rgba(255,255,255,0.92)';
+        ctx.beginPath();
+        ctx.arc(dp.x, dp.y, Math.max(2.4, scrR * 0.1), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    });
+
+    if (xray) {
+      ctx.save();
+      const nucR = Math.max(3.6, Math.min(6.5, scrR * 0.16));
+      ctx.beginPath();
+      ctx.arc(pC.x, pC.y, nucR * 2.1, 0, Math.PI * 2);
+      ctx.fillStyle = pal.nucleusHalo;
+      ctx.fill();
+
+      ctx.beginPath();
+      ctx.arc(pC.x, pC.y, nucR, 0, Math.PI * 2);
+      ctx.fillStyle = pal.nucleus;
+      ctx.fill();
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = 'rgba(15,23,42,0.75)';
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    const lblSize = Math.max(13, Math.min(18, Math.round(scrR * 0.42)));
+    ctx.save();
+    ctx.direction = 'ltr';
+    ctx.font = `800 ${lblSize}px "Segoe UI", Tahoma, sans-serif`;
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'middle';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = pal.textHalo;
+    const offsetY = xray ? -scrR * 0.62 : 0;
+    ctx.strokeText(labelTxt, pC.x, pC.y + offsetY);
+    ctx.fillStyle = pal.atomLabel;
+    ctx.fillText(labelTxt, pC.x, pC.y + offsetY);
+    ctx.restore();
+  }
+
+  function drawBond(p1, p2, radius) {
+    const a = project(p1);
+    const b = project(p2);
+    const dx = b.x - a.x;
+    const dy = b.y - a.y;
+    const d = Math.hypot(dx, dy);
+    if (d < 1) return;
+
+    const avgScale = (a.scale + b.scale) * 0.5;
+    const w = Math.max(5, radius * avgScale * 2);
+    const nx = -dy / d;
+    const ny = dx / d;
+
+    ctx.save();
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(a.x, a.y);
+    ctx.lineTo(b.x, b.y);
+    ctx.strokeStyle = pal.bondB;
+    ctx.lineWidth = w;
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.moveTo(a.x + nx * w * 0.22, a.y + ny * w * 0.22);
+    ctx.lineTo(b.x + nx * w * 0.22, b.y + ny * w * 0.22);
+    ctx.strokeStyle = pal.bondHighlight;
+    ctx.lineWidth = Math.max(1.5, w * 0.26);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawReferenceFloor() {
+    const y = -2.05;
+    const r = 3.2;
+    const pts = [];
+    const N = 64;
+    for (let i = 0; i <= N; i++) {
+      const a = (i / N) * Math.PI * 2;
+      pts.push(V(r * Math.cos(a), y, r * Math.sin(a)));
+    }
+    drawPolyline3D(pts, pal.grid, 1.2);
+    drawLine3D(V(-r, y, 0), V(r, y, 0), pal.grid, 1);
+    drawLine3D(V(0, y, -r), V(0, y, r), pal.grid, 1);
+  }
+
+  function drawAxisWithArrow(axisDir, halfLen, color, width, dash, glowColor) {
+    const start = mul(axisDir, -halfLen);
+    const end = mul(axisDir, halfLen);
+    if (glowColor) drawLine3D(start, end, glowColor, width + 6);
+    drawLine3D(start, end, color, width, dash);
+
+    const pEnd = project(end);
+    const pPrev = project(mul(axisDir, halfLen - 0.35));
+    const ang = Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x);
+    if (Math.hypot(pEnd.x - pPrev.x, pEnd.y - pPrev.y) > 2) {
+      const head = 8;
+      ctx.save();
+      ctx.fillStyle = color;
+      ctx.beginPath();
+      ctx.moveTo(pEnd.x, pEnd.y);
+      ctx.lineTo(pEnd.x - head * Math.cos(ang - 0.45), pEnd.y - head * Math.sin(ang - 0.45));
+      ctx.lineTo(pEnd.x - head * Math.cos(ang + 0.45), pEnd.y - head * Math.sin(ang + 0.45));
+      ctx.closePath();
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function drawPerpVector(foot, atomPos, axisUnit, subLbl) {
+    const perp = sub(atomPos, foot);
+    const r = len(perp);
+    if (r < 0.05) return;
+
+    drawLine3D(foot, atomPos, pal.perpGlow, 6.5);
+    drawLine3D(foot, atomPos, pal.perp, 2.7);
+    drawRightAngleMarker(foot, atomPos, axisUnit);
+
+    const pF = project(foot);
+    ctx.save();
+    ctx.fillStyle = pal.perp;
+    ctx.beginPath();
+    ctx.arc(pF.x, pF.y, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+
+    const mid = mul(add(foot, atomPos), 0.5);
+    const lblOff = add(mid, mul(axisUnit, dot(atomPos, axisUnit) >= 0 ? 0.32 : -0.32));
+    drawSubText3D(lblOff, 'r', subLbl, pal.perp, 13);
+  }
+
+  // --- Main render ---
+  function render() {
+    ctx.clearRect(0, 0, W, H);
+    drawReferenceFloor();
+
+    const { xH, xCl } = getAtomBasePositions();
+    const axisUnit = getActiveAxis();
+    const baseH = V(xH, 0, 0);
+    const baseCl = V(xCl, 0, 0);
+
+    const posH = rotAxis(baseH, axisUnit, spinAngle);
+    const posCl = rotAxis(baseCl, axisUnit, spinAngle);
+    const bondDir = norm(sub(posCl, posH));
+
+    const footH = mul(axisUnit, dot(posH, axisUnit));
+    const footCl = mul(axisUnit, dot(posCl, axisUnit));
+
+    const hRadius = realCom ? 0.42 : 0.48;
+    const clRadius = realCom ? 0.72 : 0.78;
+    const axisLen = 3.25;
+
+    if (showAllAxes) {
+      if (!(thetaDeg < 1.5)) {
+        drawLine3D(V(-3.0, 0, 0), V(3.0, 0, 0), pal.refAxis, 1.4, [4, 5]);
+        drawSubText3D(V(3.26, 0, 0), 'I', 'a', pal.refAxisLabel, 13);
+      }
+      if (!(tiltPlane === 'b' && thetaDeg > 88.5)) {
+        drawLine3D(V(0, 0, -2.95), V(0, 0, 2.95), pal.refAxis, 1.4, [4, 5]);
+        drawSubText3D(V(0, 0, 3.2), 'I', 'b', pal.refAxisLabel, 13);
+      }
+      if (!(tiltPlane === 'c' && thetaDeg > 88.5)) {
+        drawLine3D(V(0, -2.8, 0), V(0, 2.8, 0), pal.refAxis, 1.4, [4, 5]);
+        drawSubText3D(V(0, 3.05, 0), 'I', 'c', pal.refAxisLabel, 13);
+      }
+    }
+
+    if (thetaDeg > 0.5) {
+      drawOrbitCircle(baseH, axisUnit, pal.orbit);
+      drawOrbitCircle(baseCl, axisUnit, pal.orbit);
+    }
+
+    drawAxisWithArrow(axisUnit, axisLen, pal.activeAxis, 3.0, null, pal.activeAxisGlow);
+    const activeLabelSub = thetaDeg <= 0.5 ? 'a' : (thetaDeg >= 89.5 ? tiltPlane : '');
+    const lblPos = mul(axisUnit, axisLen + 0.36);
+    if (activeLabelSub) {
+      drawSubText3D(lblPos, 'I', activeLabelSub, pal.activeAxis, 16);
+    } else {
+      drawText3D(lblPos, `Axis (θ=${Math.round(thetaDeg)}°)`, pal.activeAxis, 13);
+    }
+
+    const arrowRadius = thetaDeg < 8 ? 0.92 : 0.56;
+    const arrowOffset = thetaDeg < 8 ? 2.45 : 2.35;
+    drawCurvedArrowAround(axisUnit, arrowOffset, arrowRadius, pal.orbitArrow, spinAngle);
+
+    if (thetaDeg > 1.5 && thetaDeg < 88.5) {
+      drawAngleArc(axisUnit, bondDir);
+    }
+
+    const pH = project(posH);
+    const pCl = project(posCl);
+    const drawOrder = [
+      {
+        z: pH.z,
+        draw: () => drawAtom(posH, xH, hRadius, pal.hMain, pal.hLight, pal.hDark, 'H', axisUnit, spinAngle)
+      },
+      {
+        z: (pH.z + pCl.z) * 0.5 - 0.01,
+        draw: () => drawBond(posH, posCl, 0.13)
+      },
+      {
+        z: pCl.z,
+        draw: () => drawAtom(posCl, xCl, clRadius, pal.clMain, pal.clLight, pal.clDark, 'Cl', axisUnit, spinAngle)
+      }
+    ].sort((a, b) => a.z - b.z);
+
+    drawOrder.forEach(item => item.draw());
+
+    const pCom = project(V(0, 0, 0));
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pCom.x, pCom.y, 4.8, 0, Math.PI * 2);
+    ctx.fillStyle = pal.comDot;
+    ctx.fill();
+    ctx.lineWidth = 1.6;
+    ctx.strokeStyle = pal.textHalo;
+    ctx.stroke();
+    ctx.restore();
+    if (realCom) {
+      drawText3D(V(0, -0.45, 0), 'COM', pal.comLabel, 11);
+    }
+
+    if (thetaDeg > 0.5) {
+      drawPerpVector(footH, posH, axisUnit, 'H');
+      drawPerpVector(footCl, posCl, axisUnit, 'Cl');
+    } else {
+      drawText3D(V(0, 1.05, 0), 'rH = rCl = 0  ⇒  Ia = 0', pal.zeroBadge, 14);
+    }
+  }
+
+  // --- UI bindings ---
+  const thetaSlider = document.getElementById('thetaSlider');
+  const thetaVal = document.getElementById('thetaVal');
+  const angleHud = document.getElementById('angleHud');
+  const speedSlider = document.getElementById('speedSlider');
+  const speedVal = document.getElementById('speedVal');
+  const playBtn = document.getElementById('playBtn');
+  const collapseBtn = document.getElementById('collapseBtn');
+  const xrayChk = document.getElementById('xrayChk');
+  const allAxesChk = document.getElementById('allAxesChk');
+  const realComChk = document.getElementById('realComChk');
+  const comNote = document.getElementById('comNote');
+
+  const rHVal = document.getElementById('rHVal');
+  const rClVal = document.getElementById('rClVal');
+  const iHVal = document.getElementById('iHVal');
+  const iClVal = document.getElementById('iClVal');
+  const iTotVal = document.getElementById('iTotVal');
+  const iBar = document.getElementById('iBar');
+  const verdictBox = document.getElementById('verdictBox');
+  const verdictHead = document.getElementById('verdictHead');
+  const verdictText = document.getElementById('verdictText');
+
+  const axisButtons = Array.from(document.querySelectorAll('[data-mode]'));
+  const camButtons = Array.from(document.querySelectorAll('[data-cam]'));
+
+  function updateCollapseBtnLabel() {
+    if (collapsing) {
+      collapseBtn.textContent = '⏸ إيقاف حركة التلاشي';
+    } else if (thetaDeg <= 0.5) {
+      collapseBtn.textContent = '↺ أعد مشاهدة التلاشي (90° ← 0°)';
+    } else {
+      collapseBtn.textContent = '▶ شاهد تلاشي المسافة العمودية (90° ← 0°)';
+    }
+  }
+
+  function updateMetrics() {
+    const th = thetaDeg * Math.PI / 180;
+    const sinT = Math.sin(th);
+    const rH = dH_phys * sinT;
+    const rCl = dCl_phys * sinT;
+    const iH = mH * rH * rH;
+    const iCl = mCl * rCl * rCl;
+    const iTot = iH + iCl;
+    const pct = Math.max(0, Math.min(100, (iTot / I_max) * 100));
+
+    const fmtAngle = thetaDeg % 1 === 0 ? String(Math.round(thetaDeg)) : thetaDeg.toFixed(1);
+    const angleStr = `${fmtAngle}°`;
+    thetaVal.textContent = angleStr;
+    angleHud.textContent = `θ = ${angleStr}`;
+    thetaSlider.value = String(thetaDeg);
+
+    rHVal.textContent = `${rH.toFixed(3)} Å`;
+    rClVal.textContent = `${rCl.toFixed(3)} Å`;
+    iHVal.textContent = `${iH.toFixed(3)} amu·Å²`;
+    iClVal.textContent = `${iCl.toFixed(3)} amu·Å²`;
+    iTotVal.textContent = `${iTot.toFixed(3)} amu·Å²`;
+    iBar.style.width = `${pct.toFixed(1)}%`;
+
+    axisButtons.forEach(btn => {
+      const m = btn.dataset.mode;
+      const isActive =
+        (m === 'a' && thetaDeg <= 0.5) ||
+        (m === tiltPlane && thetaDeg >= 89.5);
+      btn.classList.toggle('on', isActive);
+    });
+
+    if (thetaDeg <= 0.5) {
+      verdictBox.classList.add('is-zero');
+      verdictHead.innerHTML = 'I<sub>a</sub> = 0 (تلاشى عزم القصور الذاتي!)';
+      verdictText.innerHTML =
+        'يمر المحور <strong>I<sub>a</sub></strong> مباشرة داخل نواتَي H و Cl، فتصبح المسافة العمودية <strong>r<sub>H</sub> = r<sub>Cl</sub> = 0</strong>. لذلك يدور الجزيء حول نفسه دون أي عزم قصور ذاتي نووي (وبدون طيف دوراني حول هذا المحور).';
+    } else if (thetaDeg >= 89.5) {
+      verdictBox.classList.remove('is-zero');
+      verdictHead.innerHTML = tiltPlane === 'b'
+        ? 'I<sub>b</sub> = I<sub>c</sub> ≠ 0 (أقصى عزم قصور ذاتي)'
+        : 'I<sub>c</sub> = I<sub>b</sub> ≠ 0 (أقصى عزم قصور ذاتي)';
+      verdictText.innerHTML =
+        'المحور عمودي على الرابطة (زاوية 90°)، لذا تأخذ الذرتان أقصى مسافة عمودية <strong>r<sub>i</sub></strong>؛ ولاحظ أن مساهمة ذرة H الأخف أكبر بكثير لأنها أبعد عن مركز الكتلة (<strong>I ∝ r²</strong>).';
+    } else {
+      verdictBox.classList.remove('is-zero');
+      verdictHead.textContent = `حالة وسطية (${Math.round(pct)}% من العزم الأعظم)`;
+      verdictText.innerHTML =
+        `بميل المحور تتقلص المسافة العمودية حسب العلاقة <strong>r<sub>i</sub> = d<sub>i</sub>·sin(${fmtAngle}°)</strong>، ويقل عزم القصور تبعاً لمربع الجيب (<strong>sin²θ</strong>) متجهاً نحو الصفر.`;
+    }
+
+    updateCollapseBtnLabel();
+  }
+
+  axisButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      collapsing = false;
+      const m = btn.dataset.mode;
+      if (m === 'a') {
+        thetaDeg = 0;
+      } else {
+        tiltPlane = m;
+        thetaDeg = 90;
+      }
+      updateMetrics();
+    });
+  });
+
+  collapseBtn.addEventListener('click', () => {
+    if (collapsing) {
+      collapsing = false;
+    } else {
+      if (thetaDeg <= 1) thetaDeg = 90;
+      collapsing = true;
+      playing = true;
+      playBtn.textContent = 'إيقاف';
+    }
+    updateCollapseBtnLabel();
+  });
+
+  thetaSlider.addEventListener('input', (e) => {
+    collapsing = false;
+    thetaDeg = parseFloat(e.target.value);
+    updateMetrics();
+  });
+
+  speedSlider.addEventListener('input', (e) => {
+    speed = parseFloat(e.target.value);
+    speedVal.textContent = `${speed.toFixed(1)}x`;
+  });
+
+  playBtn.addEventListener('click', () => {
+    playing = !playing;
+    playBtn.textContent = playing ? 'إيقاف' : 'تشغيل';
+  });
+
+  xrayChk.addEventListener('change', (e) => { xray = e.target.checked; });
+  allAxesChk.addEventListener('change', (e) => { showAllAxes = e.target.checked; });
+  realComChk.addEventListener('change', (e) => {
+    realCom = e.target.checked;
+    if (realCom) {
+      comNote.innerHTML =
+        'الوضع الحالي: <b>مركز الكتلة الفيزيائي الحقيقي لـ HCl</b> (تقع نقطة الارتكاز قريبة جداً من Cl لأن <span dir="ltr">m<sub>Cl</sub> ≈ 34.7 × m<sub>H</sub></span>).';
+    } else {
+      comNote.innerHTML =
+        'الوضع الحالي: <b>توضيحي مطابق لـ Slide 7</b> (محور الدوران في منتصف الرابطة بصرياً لتوضيح <span dir="ltr">r<sub>H</sub></span> و <span dir="ltr">r<sub>Cl</sub></span> بوضوح)، بينما القيم الرقمية أدناه محسوبة بكتل HCl الحقيقية.';
+    }
+  });
+
+  const CAM_PRESETS = {
+    slide7: { yaw: 0.42, pitch: 0.28, dist: 9.2 },
+    endon:  { yaw: -Math.PI / 2, pitch: 0.05, dist: 8.2 },
+    top:    { yaw: 0, pitch: Math.PI / 2 - 0.04, dist: 9.4 }
+  };
+
+  function setCamButtonActive(key) {
+    camButtons.forEach(c => c.classList.toggle('active', c.dataset.cam === key));
+  }
+
+  camButtons.forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = CAM_PRESETS[btn.dataset.cam];
+      if (!p) return;
+      targetYaw = p.yaw;
+      targetPitch = p.pitch;
+      targetDist = p.dist;
+      setCamButtonActive(btn.dataset.cam);
+    });
+  });
+
+  document.getElementById('zoomIn').addEventListener('click', () => {
+    targetDist = Math.max(4.8, targetDist - 1.0);
+  });
+  document.getElementById('zoomOut').addEventListener('click', () => {
+    targetDist = Math.min(15.5, targetDist + 1.0);
+  });
+
+  // Pointer orbit + two-finger pinch zoom
+  const activePointers = new Map();
+  let lastPinchDist = null;
+
+  wrap.addEventListener('pointerdown', (e) => {
+    if (e.target.closest('button')) return;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+    wrap.setPointerCapture(e.pointerId);
+    if (activePointers.size === 2) {
+      const [a, b] = Array.from(activePointers.values());
+      lastPinchDist = Math.hypot(b.x - a.x, b.y - a.y);
+    }
+    setCamButtonActive('');
+  });
+
+  wrap.addEventListener('pointermove', (e) => {
+    const prev = activePointers.get(e.pointerId);
+    if (!prev) return;
+    const dx = e.clientX - prev.x;
+    const dy = e.clientY - prev.y;
+    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+
+    if (activePointers.size === 1) {
+      targetYaw -= dx * 0.009;
+      targetPitch = Math.max(-1.48, Math.min(1.48, targetPitch + dy * 0.009));
+    } else if (activePointers.size === 2) {
+      const [a, b] = Array.from(activePointers.values());
+      const dist = Math.hypot(b.x - a.x, b.y - a.y);
+      if (lastPinchDist != null) {
+        targetDist = Math.max(4.8, Math.min(15.5, targetDist - (dist - lastPinchDist) * 0.025));
+      }
+      lastPinchDist = dist;
+    }
+  });
+
+  function endPointer(e) {
+    activePointers.delete(e.pointerId);
+    if (activePointers.size < 2) lastPinchDist = null;
+  }
+  wrap.addEventListener('pointerup', endPointer);
+  wrap.addEventListener('pointercancel', endPointer);
+
+  wrap.addEventListener('wheel', (e) => {
+    e.preventDefault();
+    targetDist = Math.max(4.8, Math.min(15.5, targetDist + e.deltaY * 0.006));
+  }, { passive: false });
+
+  // --- Loop ---
+  updateMetrics();
+
+  let lastTs = performance.now();
+  function tick(ts) {
+    const dt = Math.min(0.05, (ts - lastTs) / 1000);
+    lastTs = ts;
+
+    if (playing) spinAngle += dt * speed * 1.15;
+
+    if (collapsing) {
+      thetaDeg -= dt * 26;
+      if (thetaDeg <= 0) {
+        thetaDeg = 0;
+        collapsing = false;
+      }
+      updateMetrics();
+    }
+
+    const damp = 1 - Math.exp(-dt * 9.5);
+    camYaw += (targetYaw - camYaw) * damp;
+    camPitch += (targetPitch - camPitch) * damp;
+    camDist += (targetDist - camDist) * damp;
+
+    render();
+    requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
